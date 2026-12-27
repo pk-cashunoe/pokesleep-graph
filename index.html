@@ -94,10 +94,69 @@
       .export-toast {
         position: fixed; left: 50%; transform: translateX(-50%);
         bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        z-index: 50; max-width: calc(100vw - 32px);
+        z-index: 80; max-width: calc(100vw - 32px);
         background: #222; color: #fff; font-size: 14px; line-height: 1.5;
         padding: 11px 18px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.3);
         text-align: center;
+      }
+      /* 画像プレビュー：生成したPNGをまず見せて、コピー／保存／閉じるを選ぶ */
+      .image-preview-backdrop {
+        position: fixed; inset: 0; z-index: 60;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(18, 30, 50, 0.62);
+        padding: 16px 16px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .image-preview-backdrop[hidden] { display: none; }
+      .image-preview-dialog {
+        display: flex; flex-direction: column;
+        width: min(920px, 100%);
+        max-height: 100%;
+        background: #fff; border-radius: 12px;
+        box-shadow: 0 18px 48px rgba(0,0,0,.35);
+        padding: 16px;
+      }
+      .image-preview-title {
+        margin: 0 0 12px; font-size: 18px; font-weight: 700; color: #123a6d;
+      }
+      .image-preview-frame {
+        flex: 1 1 auto; min-height: 0; overflow: auto;
+        display: flex; align-items: center; justify-content: center;
+        background: #f4f6f9; border: 1px solid #d9dee6; border-radius: 8px;
+        padding: 8px;
+      }
+      .image-preview-frame img {
+        display: block; max-width: 100%; width: auto; height: auto;
+        /* ボタン行ぶんを残して、画像全体が画面内に収まる高さにする */
+        max-height: calc(100dvh - 196px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        object-fit: contain;
+      }
+      .image-preview-actions {
+        display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+        margin-top: 14px; flex: 0 0 auto;
+      }
+      .image-preview-btn {
+        font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+        min-height: 54px; padding: 10px 8px; border-radius: 8px;
+        border: 1.5px solid #123a6d; background: #fff; color: #123a6d;
+      }
+      .image-preview-btn:hover { background: #eef3fa; }
+      .image-preview-btn:focus-visible { outline: 2px solid #d97706; outline-offset: 2px; }
+      .image-preview-btn.is-copy { background: #123a6d; color: #fff; }
+      .image-preview-btn.is-copy:hover { background: #0d2c54; }
+      .image-preview-btn.is-save {
+        background: #b45309; border-color: #b45309; color: #fff;
+      }
+      .image-preview-btn.is-save:hover { background: #92400e; border-color: #92400e; }
+      @media (max-width: 600px) {
+        .image-preview-backdrop { padding: 10px 10px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .image-preview-dialog { padding: 12px; border-radius: 10px; }
+        .image-preview-title { font-size: 16.5px; margin-bottom: 10px; }
+        .image-preview-frame { padding: 4px; }
+        .image-preview-frame img {
+          max-height: calc(100dvh - 178px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        }
+        .image-preview-actions { gap: 8px; margin-top: 12px; }
+        .image-preview-btn { font-size: 15.5px; min-height: 56px; }
       }
       #chartR { touch-action: pan-y; cursor: grab; }
       #chartR.is-dragging { cursor: grabbing; }
@@ -282,7 +341,7 @@
           <div class="export-menu" id="exportMenu" role="menu" aria-label="画像・共有" hidden>
             <button class="export-item" id="exportSave" type="button" role="menuitem">
               <span class="export-item-title">画像を保存</span>
-              <span class="export-item-desc">タイトル・グラフ・系列・注意書きを1枚のPNGにしてダウンロード</span>
+              <span class="export-item-desc">タイトル・グラフ・系列・注意書きを1枚のPNGにしてプレビュー表示（コピー／保存を選べます）</span>
             </button>
             <button class="export-item" id="exportShare" type="button" role="menuitem">
               <span class="export-item-title">画像を共有</span>
@@ -300,6 +359,19 @@
         </div>
       </div>
       <div class="export-toast" id="exportToast" role="status" aria-live="polite" hidden></div>
+      <div class="image-preview-backdrop" id="imagePreview" hidden>
+        <div class="image-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="imagePreviewTitle">
+          <h2 class="image-preview-title" id="imagePreviewTitle">画像プレビュー</h2>
+          <div class="image-preview-frame">
+            <img id="imagePreviewImg" alt="生成したグラフ画像のプレビュー" />
+          </div>
+          <div class="image-preview-actions">
+            <button class="image-preview-btn is-copy" id="imagePreviewCopy" type="button">コピー</button>
+            <button class="image-preview-btn is-save" id="imagePreviewDownload" type="button">保存</button>
+            <button class="image-preview-btn" id="imagePreviewClose" type="button">閉じる</button>
+          </div>
+        </div>
+      </div>
       <div class="dataset-tabs" id="datasetTabs" role="tablist" aria-label="データ種別"></div>
       <div class="screen-tabs" role="tablist" aria-label="画面">
         <button class="screen-tab is-active" type="button" role="tab" aria-selected="true" data-screen="field">フィールド別</button>
@@ -2763,7 +2835,7 @@
         function pad(n) { return (n < 10 ? '0' : '') + n; }
         return 'pokesleep-graph-' + screen + '-' + datasetKey + '-' +
           now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) +
-          pad(now.getHours()) + pad(now.getMinutes()) + '.png';
+          pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds()) + '.png';
       }
       // 画像は表示状態ごとにキャッシュし、メニューを開いた時点で先に作り始める。
       // 「画像を保存」を押す頃には出来上がっていることが多く、待ち時間が減る。
@@ -2850,6 +2922,60 @@
           document.getElementById(id).disabled = busy;
         });
       }
+      // 「画像を保存」は即ダウンロードせず、生成したPNGをプレビュー表示して
+      // コピー／保存／閉じるを選べるようにする。生成は従来どおり
+      // メニューを開いた時点の先行生成・キャッシュ（generatePngBlob）を使う。
+      var previewBlob = null;
+      var previewUrl = null;
+      var previewReturnFocus = null;
+      function openImagePreview(blob) {
+        previewBlob = blob;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = URL.createObjectURL(blob);
+        var img = document.getElementById('imagePreviewImg');
+        img.src = previewUrl;
+        img.alt = titleShareText().replace('\n', ' ') + 'の画像プレビュー';
+        previewReturnFocus = document.getElementById('exportBtn');
+        document.getElementById('imagePreview').hidden = false;
+        document.body.style.overflow = 'hidden';
+        document.getElementById('imagePreviewCopy').focus();
+      }
+      function closeImagePreview() {
+        var backdrop = document.getElementById('imagePreview');
+        if (backdrop.hidden) return;
+        backdrop.hidden = true;
+        document.body.style.overflow = '';
+        document.getElementById('imagePreviewImg').removeAttribute('src');
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        previewBlob = null;
+        if (previewReturnFocus) previewReturnFocus.focus();
+        previewReturnFocus = null;
+      }
+      function copyPreviewImage() {
+        if (!previewBlob) return;
+        if (!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write)) {
+          showExportToast('この環境では画像をコピーできません。「保存」をお使いください。');
+          return;
+        }
+        try {
+          navigator.clipboard.write([new ClipboardItem({ 'image/png': previewBlob })])
+            .then(function () {
+              showExportToast('画像をコピーしました。投稿画面に貼り付けできます。');
+            })
+            .catch(function () {
+              showExportToast('画像をコピーできませんでした。「保存」をお使いください。');
+            });
+        } catch (err) {
+          showExportToast('この環境では画像をコピーできません。「保存」をお使いください。');
+        }
+      }
+      function downloadPreviewImage() {
+        if (!previewBlob) return;
+        // ファイル名は保存を押した時点の日時（秒まで）で付ける
+        downloadPng(previewBlob, exportFilename());
+        showExportToast('画像を保存しました。');
+      }
       function saveExportImage() {
         setExportBusy(true);
         showExportToast('画像を作成しています…');
@@ -2859,8 +2985,9 @@
             showExportToast('画像を作成できませんでした。もう一度お試しください。');
             return;
           }
-          downloadPng(blob, exportFilename());
-          showExportToast('画像を保存しました。');
+          clearTimeout(exportToastTimer);
+          document.getElementById('exportToast').hidden = true;
+          openImagePreview(blob);
         });
       }
       function shareExportImage() {
@@ -2999,6 +3126,37 @@
         document.getElementById('exportPostX').addEventListener('click', function () {
           setOpen(false);
           postExportToX();
+        });
+        // 画像プレビュー（コピー／保存／閉じる）
+        var preview = document.getElementById('imagePreview');
+        document.getElementById('imagePreviewCopy')
+          .addEventListener('click', copyPreviewImage);
+        document.getElementById('imagePreviewDownload')
+          .addEventListener('click', downloadPreviewImage);
+        document.getElementById('imagePreviewClose')
+          .addEventListener('click', closeImagePreview);
+        // 背景タップで閉じる（ダイアログ内のタップでは閉じない）
+        preview.addEventListener('click', function (ev) {
+          if (ev.target === preview) closeImagePreview();
+        });
+        preview.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') {
+            ev.stopPropagation();
+            closeImagePreview();
+          } else if (ev.key === 'Tab') {
+            // フォーカスを3つのボタンの中で循環させる
+            var buttons = [
+              document.getElementById('imagePreviewCopy'),
+              document.getElementById('imagePreviewDownload'),
+              document.getElementById('imagePreviewClose')
+            ];
+            var idx = buttons.indexOf(document.activeElement);
+            ev.preventDefault();
+            var next = ev.shiftKey
+              ? buttons[(idx <= 0 ? buttons.length : idx) - 1]
+              : buttons[(idx + 1) % buttons.length];
+            next.focus();
+          }
         });
       })();
 
