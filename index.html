@@ -623,6 +623,33 @@
         if (displayIdx < PALETTE.length) return PALETTE[displayIdx];
         return 'hsl(' + ((displayIdx * 137.508) % 360).toFixed(0) + ',55%,45%)';
       }
+      // XSS対策: 色は固定パレット由来の #rrggbb と、colorFor が生成する
+      // hsl(数値,55%,45%) の形式だけを許可し、それ以外は既定色に落とす。
+      // データ更新時に色文字列へ細工が混ざっても、style や属性へ
+      // そのまま流れ込まないようにするため。
+      function safeColor(color) {
+        return (typeof color === 'string' &&
+          (/^#[0-9a-fA-F]{6}$/.test(color) ||
+            /^hsl\(\d{1,3},55%,45%\)$/.test(color))) ? color : '#333333';
+      }
+      // ツールチップはHTML文字列を組み立てず、DOM要素＋textContentで作る。
+      // ポケモン名などのデータ由来文字列がタグとして解釈されることはない。
+      function fillTooltip(tooltip, color, nameText, lines) {
+        tooltip.textContent = '';
+        var nameEl = document.createElement('div');
+        nameEl.className = 'tt-name';
+        var swatch = document.createElement('span');
+        swatch.className = 'tt-swatch';
+        swatch.style.background = safeColor(color);
+        nameEl.appendChild(swatch);
+        nameEl.appendChild(document.createTextNode(nameText));
+        tooltip.appendChild(nameEl);
+        lines.forEach(function (line) {
+          var row = document.createElement('div');
+          row.textContent = line;
+          tooltip.appendChild(row);
+        });
+      }
       function displayOrder(entry) {
         var idx = entry.pokemons.map(function (_, i) { return i; });
         idx.sort(function (a, b) { return entry.pokemons[a].localeCompare(entry.pokemons[b], 'ja'); });
@@ -734,7 +761,7 @@
           if (d) {
             anyPoints = true;
             var attrs = {
-              d: d, fill: 'none', stroke: srs.color,
+              d: d, fill: 'none', stroke: safeColor(srs.color),
               'stroke-width': srs.width || 2, 'stroke-linejoin': 'round',
               'stroke-linecap': 'round'
             };
@@ -774,13 +801,12 @@
           if (!best || bestDist > 60 * 60) { hideHover(); return; }
           hoverDot.setAttribute('cx', best.p.x);
           hoverDot.setAttribute('cy', best.p.y);
-          hoverDot.setAttribute('stroke', best.srs.color);
+          hoverDot.setAttribute('stroke', safeColor(best.srs.color));
           hoverDot.style.display = '';
-          tooltip.innerHTML =
-            '<div class="tt-name"><span class="tt-swatch" style="background:' + best.srs.color + '"></span>' +
-            best.srs.name + (best.srs.sub ? '（' + best.srs.sub + '）' : '') + '</div>' +
-            '<div>ねむけパワー：' + fmtNum(best.p.power) + '</div>' +
-            '<div>' + best.srs.valueLabel + '：' + best.p.value.toFixed(best.srs.decimals) + '</div>';
+          fillTooltip(tooltip, best.srs.color,
+            best.srs.name + (best.srs.sub ? '（' + best.srs.sub + '）' : ''),
+            ['ねむけパワー：' + fmtNum(best.p.power),
+              best.srs.valueLabel + '：' + best.p.value.toFixed(best.srs.decimals)]);
           tooltip.style.display = 'block';
           var tx = best.p.x / scaleX + 14;
           var ty = best.p.y / scaleY + 14;
@@ -852,7 +878,7 @@
       // ---------- shared filter builders ----------
       function selectList(selectId, options, current, onChange) {
         var sel = document.getElementById(selectId);
-        sel.innerHTML = '';
+        sel.textContent = '';
         options.forEach(function (opt) {
           var option = document.createElement('option');
           option.value = opt.value;
@@ -868,7 +894,7 @@
       // フィールドごとの塊を横に並べ、塊の中では睡眠タイプが縦に並ぶ（N字配置）。
       // 色＝フィールド、線種＝睡眠タイプ。
       function renderGroupedLegend(box, list, hidden, highlight, labelFor, ariaFor, onToggle, onFieldToggle) {
-        box.innerHTML = '';
+        box.textContent = '';
         if (list.length === 0) {
           var empty = document.createElement('div');
           empty.className = 'legend-empty';
@@ -901,7 +927,7 @@
           head.title = group.field + 'の系列をまとめて表示／非表示';
           var sq = document.createElement('span');
           sq.className = 'sq';
-          sq.style.background = group.color;
+          sq.style.background = safeColor(group.color);
           head.appendChild(sq);
           var nameSpan = document.createElement('span');
           nameSpan.className = 'field-name';
@@ -920,7 +946,8 @@
             btn.title = ariaFor(srs);
             var sw = document.createElement('span');
             sw.className = 'sw-line';
-            sw.style.borderTop = '3px ' + SLEEP_DASH_STYLE[srs.sleep] + ' ' + srs.color;
+            sw.style.borderTop = '3px ' + (SLEEP_DASH_STYLE[srs.sleep] || 'solid') +
+              ' ' + safeColor(srs.color);
             if (srs.opacity != null && srs.opacity < 1) sw.style.opacity = srs.opacity;
             btn.appendChild(sw);
             btn.appendChild(document.createTextNode(labelFor(srs)));
@@ -1047,7 +1074,7 @@
       function renderCatList(boxId, labelId, cats, onChange) {
         updateCatLabel(labelId, cats);
         var box = document.getElementById(boxId);
-        box.innerHTML = '';
+        box.textContent = '';
         CAT_ORDER.map(catByKey).filter(function (cat) {
           return !cat.eventOnly || datasetKey === 'event';
         }).forEach(function (cat) {
@@ -1083,7 +1110,7 @@
       function renderLegendF() {
         var entry = entryF();
         var box = document.getElementById('legendF');
-        box.innerHTML = '';
+        box.textContent = '';
         var any = false;
         displayOrder(entry).forEach(function (pokeIdx, di) {
           var name = entry.pokemons[pokeIdx];
@@ -1092,7 +1119,7 @@
           var div = document.createElement('div');
           div.className = 'legend-item';
           var sw = document.createElement('span');
-          sw.className = 'sw'; sw.style.background = colorFor(di);
+          sw.className = 'sw'; sw.style.background = safeColor(colorFor(di));
           div.appendChild(sw);
           div.appendChild(document.createTextNode(name));
           box.appendChild(div);
@@ -1115,7 +1142,7 @@
         var entry = entryF();
         var query = document.getElementById('pokeSearch').value.trim();
         var box = document.getElementById('pokeList');
-        box.innerHTML = '';
+        box.textContent = '';
         displayOrder(entry).forEach(function (pokeIdx) {
           var name = entry.pokemons[pokeIdx];
           if (!matchesSearch(name, query)) return;
@@ -1133,7 +1160,7 @@
           box.appendChild(label);
         });
         var allBox = document.getElementById('allRow');
-        allBox.innerHTML = '';
+        allBox.textContent = '';
         var allLabel = document.createElement('label');
         var allInput = document.createElement('input');
         allInput.type = 'checkbox';
@@ -1326,7 +1353,7 @@
         var matches = sortedCandidatesP.filter(function (name) {
           return matchesSearch(name, query);
         });
-        pokeSelectP.innerHTML = '';
+        pokeSelectP.textContent = '';
         // 検索で外れても選択中のポケモンは先頭に残し、表示と選択をずらさない
         var shown = matches.slice();
         if (shown.indexOf(stateP.pokemon) === -1) shown.unshift(stateP.pokemon);
@@ -1611,7 +1638,7 @@
           if (!d) return;
           var dim = stateR.highlight && stateR.highlight !== srs.key;
           var attrs = {
-            d: d, fill: 'none', stroke: srs.color,
+            d: d, fill: 'none', stroke: safeColor(srs.color),
             'stroke-width': stateR.highlight === srs.key ? 3.2 : 2,
             'stroke-linejoin': 'round', 'stroke-linecap': 'round',
             opacity: dim ? 0.1 : 1
@@ -1663,13 +1690,12 @@
         var rect = svg.getBoundingClientRect();
         plot.hoverDot.setAttribute('cx', best.p.x);
         plot.hoverDot.setAttribute('cy', best.p.y);
-        plot.hoverDot.setAttribute('stroke', best.srs.color);
+        plot.hoverDot.setAttribute('stroke', safeColor(best.srs.color));
         plot.hoverDot.style.display = '';
-        tooltip.innerHTML =
-          '<div class="tt-name"><span class="tt-swatch" style="background:' + best.srs.color + '"></span>' +
-          best.srs.field + '（' + best.srs.sleep + '）</div>' +
-          '<div>ねむけパワー：' + fmtNum(best.p.power) + '</div>' +
-          '<div>' + rewardLabel() + '：' + fmtReward(best.p.value) + '</div>';
+        fillTooltip(tooltip, best.srs.color,
+          best.srs.field + '（' + best.srs.sleep + '）',
+          ['ねむけパワー：' + fmtNum(best.p.power),
+            rewardLabel() + '：' + fmtReward(best.p.value)]);
         tooltip.style.display = 'block';
         var tx = best.p.x * rect.width / plot.width + 14;
         var ty = best.p.y * rect.height / plot.height + 14;
@@ -1839,7 +1865,7 @@
         config = config || {};
         function render() {
           var box = document.getElementById(listId);
-          box.innerHTML = '';
+          box.textContent = '';
           options.forEach(function (opt) {
             var disabled = config.disabled ? config.disabled(opt) : false;
             var label = document.createElement('label');
@@ -1860,7 +1886,7 @@
           });
           var allOptions = config.allOptions ? config.allOptions() : options;
           var allBox = document.getElementById(allId);
-          allBox.innerHTML = '';
+          allBox.textContent = '';
           var allLabel = document.createElement('label');
           if (allOptions.length === 0) allLabel.className = 'is-disabled';
           var allInput = document.createElement('input');
@@ -1903,7 +1929,7 @@
       function renderRewardSelect() {
         normalizeReward();
         var sel = document.getElementById('rewardSelectR');
-        sel.innerHTML = '';
+        sel.textContent = '';
         rewardDefs().forEach(function (d) {
           var option = document.createElement('option');
           option.value = d.key;
@@ -2002,7 +2028,7 @@
       });
       function renderDatasetTabs() {
         var box = document.getElementById('datasetTabs');
-        box.innerHTML = '';
+        box.textContent = '';
         Object.keys(DATASETS).forEach(function (key) {
           var btn = document.createElement('button');
           btn.type = 'button';
@@ -2682,8 +2708,10 @@
               : e.sleep === 'すやすや' ? ' stroke-dasharray="9 6"' : '';
             parts.push('<line x1="' + Math.round(cx) + '" x2="' + Math.round(cx + 34) +
               '" y1="' + Math.round(cy + 16) + '" y2="' + Math.round(cy + 16) +
-              '" stroke="' + e.color + '" stroke-width="' + (e.sleep === 'うとうと' ? 4 : 3.5) +
-              '" stroke-linecap="round" opacity="' + e.opacity + '"' + dash + '/>');
+              '" stroke="' + safeColor(e.color) + '" stroke-width="' + (e.sleep === 'うとうと' ? 4 : 3.5) +
+              '" stroke-linecap="round" opacity="' +
+              (isFinite(e.opacity) ? Math.max(0, Math.min(1, e.opacity)) : 1) +
+              '"' + dash + '/>');
             parts.push('<text x="' + Math.round(cx + 44) + '" y="' + Math.round(cy + 23) +
               '" font-size="21" font-weight="' + (e.bold ? 700 : 400) + '" fill="#333">' +
               escXml(e.label) + '</text>');
