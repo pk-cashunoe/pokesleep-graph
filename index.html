@@ -315,9 +315,10 @@
               <div class="tooltip" id="tooltipF"></div>
             </div>
             <div class="notes">
-              <p>※あくまで現時点で推測されている仕様に基づくシミュレーション結果であり、実際のリサーチ結果とは異なる可能性があります。</p>
               <ul>
-                <li>・作成：くますーん（<a href="https://x.com/pk_cashunoe" target="_blank" rel="noopener">X:@pk_cashunoe</a>）</li>
+                <li>・本ページは非公式のファンメイドコンテンツであり、公式とは一切関係ありません。</li>
+                <li>・このグラフは、現時点で推測されている寝顔抽選の仕様に基づき、くますーん（<a href="https://x.com/pk_cashunoe" target="_blank" rel="noopener">X:@pk_cashunoe</a>）がシミュレーションを実施し、まとめたものであり、実際のリサーチ結果とは異なる可能性があります。</li>
+                <li>・シミュレーションの詳細については<a href="https://note.com/cashunoe/n/n27aeaf1f7b0e" target="_blank" rel="noopener">こちらの記事</a>をご覧ください。</li>
                 <li>・シミュレーションに使用したねむけパワー等のデータ出典：<a href="https://pks.raenonx.cc/ja" target="_blank" rel="noopener">https://pks.raenonx.cc/ja</a></li>
               </ul>
             </div>
@@ -374,9 +375,10 @@
               <div class="tooltip" id="tooltipP"></div>
             </div>
             <div class="notes">
-              <p>※あくまで現時点で推測されている仕様に基づくシミュレーション結果であり、実際のリサーチ結果とは異なる可能性があります。</p>
               <ul>
-                <li>・作成：くますーん（<a href="https://x.com/pk_cashunoe" target="_blank" rel="noopener">X:@pk_cashunoe</a>）</li>
+                <li>・本ページは非公式のファンメイドコンテンツであり、公式とは一切関係ありません。</li>
+                <li>・このグラフは、現時点で推測されている寝顔抽選の仕様に基づき、くますーん（<a href="https://x.com/pk_cashunoe" target="_blank" rel="noopener">X:@pk_cashunoe</a>）がシミュレーションを実施し、まとめたものであり、実際のリサーチ結果とは異なる可能性があります。</li>
+                <li>・シミュレーションの詳細については<a href="https://note.com/cashunoe/n/n27aeaf1f7b0e" target="_blank" rel="noopener">こちらの記事</a>をご覧ください。</li>
                 <li>・シミュレーションに使用したねむけパワー等のデータ出典：<a href="https://pks.raenonx.cc/ja" target="_blank" rel="noopener">https://pks.raenonx.cc/ja</a></li>
               </ul>
             </div>
@@ -445,9 +447,10 @@
               <div class="tooltip" id="tooltipR"></div>
             </div>
             <div class="notes">
-              <p>※あくまで現時点で推測されている仕様に基づくシミュレーション結果であり、実際のリサーチ結果とは異なる可能性があります。</p>
               <ul>
-                <li>・作成：くますーん（<a href="https://x.com/pk_cashunoe" target="_blank" rel="noopener">X:@pk_cashunoe</a>）</li>
+                <li>・本ページは非公式のファンメイドコンテンツであり、公式とは一切関係ありません。</li>
+                <li>・このグラフは、現時点で推測されている寝顔抽選の仕様に基づき、くますーん（<a href="https://x.com/pk_cashunoe" target="_blank" rel="noopener">X:@pk_cashunoe</a>）がシミュレーションを実施し、まとめたものであり、実際のリサーチ結果とは異なる可能性があります。</li>
+                <li>・シミュレーションの詳細については<a href="https://note.com/cashunoe/n/n27aeaf1f7b0e" target="_blank" rel="noopener">こちらの記事</a>をご覧ください。</li>
                 <li>・シミュレーションに使用したねむけパワー等のデータ出典：<a href="https://pks.raenonx.cc/ja" target="_blank" rel="noopener">https://pks.raenonx.cc/ja</a></li>
               </ul>
             </div>
@@ -2631,7 +2634,17 @@
         var nodes = document.getElementById(sectionId)
           .querySelectorAll('.notes p, .notes li');
         var notes = [];
-        nodes.forEach(function (node) { notes.push(node.textContent.trim()); });
+        nodes.forEach(function (node) {
+          var text = node.textContent.trim();
+          node.querySelectorAll('a[href]').forEach(function (a) {
+            var label = a.textContent.trim();
+            var href = a.getAttribute('href');
+            if (href && label && text.indexOf(href) === -1 && label.indexOf('X:') !== 0) {
+              text = text.replace(label, label + '（' + href + '）');
+            }
+          });
+          notes.push(text);
+        });
         return notes;
       }
       function buildExportSvg() {
