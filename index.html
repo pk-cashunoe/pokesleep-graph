@@ -16,8 +16,8 @@
         color: #333;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
-      .wrap { max-width: 1400px; margin: 0 auto; padding: 14px 8px 28px; }
-      .head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+      .wrap { max-width: 1400px; margin: 0 auto; padding: 10px 8px 20px; }
+      .head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
       /* タイトルは2階層。本タイトル（スペース名）を大きく太く1行目に、
          画面名＋括弧部分は小さめ・薄めのサブタイトルとして2行目に置く。 */
       h1 { margin: 0; line-height: 1.3; }
@@ -26,17 +26,17 @@
         font-size: 24px; font-weight: 700; color: #123a6d; letter-spacing: 0.01em;
       }
       h1 .title-sub {
-        display: block; margin-top: 3px;
+        display: block; margin-top: 2px;
         font-size: 15px; font-weight: 500; color: #5f6b7a; line-height: 1.45;
       }
       /* サブタイトルは塊の途中では改行せず、塊の境目でのみ折る */
       h1 .title-part, h1 .title-suffix { white-space: nowrap; }
       h1 .title-suffix { color: #7a8594; }
-      .dataset-tabs { display: flex; margin-bottom: 6px; }
+      .dataset-tabs { display: flex; margin-bottom: 4px; }
       .dataset-tab {
         font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer;
         background: #fff; color: #123a6d; border: 1.5px solid #123a6d;
-        padding: 10px 22px; min-height: 46px;
+        padding: 6px 22px; min-height: 38px;
       }
       .dataset-tab:first-child { border-radius: 6px 0 0 6px; }
       .dataset-tab:last-child { border-radius: 0 6px 6px 0; }
@@ -45,16 +45,16 @@
       /* スマホ幅で括弧部分だけ次の行に落とせるよう、塊の途中では改行しない */
       .dataset-tab .tab-part { white-space: nowrap; }
       .screen-tabs {
-        display: flex; gap: 2px; border-bottom: 2px solid #d9dee6; margin-bottom: 16px;
+        display: flex; gap: 2px; border-bottom: 2px solid #d9dee6; margin-bottom: 7px;
       }
       .screen-tab {
         font-family: inherit; font-size: 14.5px; cursor: pointer;
         background: none; border: none; color: #555;
-        padding: 11px 18px; min-height: 46px; margin-bottom: -2px;
+        padding: 7px 18px; min-height: 38px; margin-bottom: -2px;
         border-bottom: 3px solid transparent;
       }
       .screen-tab.is-active { color: #123a6d; font-weight: 700; border-bottom-color: #123a6d; }
-      .chart-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+      .chart-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
       .chart-hint { flex: 1 1 auto; font-size: 11.5px; color: #777; line-height: 1.5; }
       .tool-btn {
         font-family: inherit; font-size: 13px; cursor: pointer; flex: 0 0 auto;
@@ -163,7 +163,7 @@
       /* 凡例はフィールドごとの塊（縦に睡眠タイプ）で、塊が横に並ぶN字配置 */
       #legendR, #legendP {
         display: grid; grid-template-columns: repeat(3, 1fr);
-        column-gap: 8px; row-gap: 10px;
+        column-gap: 8px; row-gap: 7px;
       }
       .legend-group { min-width: 0; }
       #legendP.legend-wide { grid-template-columns: 1fr 1fr; }
@@ -190,8 +190,33 @@
       .legend-btn .sw-line { flex: 0 0 18px; height: 0; }
       .legend-btn.is-hidden { opacity: 0.35; }
       .legend-btn.is-highlight { font-weight: 700; }
-      .legend-hint { font-size: 11.5px; color: #666; line-height: 1.6; margin: 0 0 6px; }
-      .layout { display: flex; gap: 10px; align-items: flex-start; }
+      .legend-hint { font-size: 11.5px; color: #666; line-height: 1.5; margin: 0 0 2px; }
+      /* 系列（凡例）の折りたたみ見出し（フィールド別・ポケモン別のみ。
+         報酬期待値は折りたたまず常時全表示）。見出し行全体が開閉ボタンで、
+         閉じると説明文と凡例を隠し、下のフィルターがグラフに近づく。 */
+      .legend-card h2 { margin-bottom: 3px; }
+      .legend-toggle {
+        display: flex; align-items: center; gap: 8px; width: 100%;
+        font-family: inherit; font-size: inherit; font-weight: inherit; color: inherit;
+        text-align: left; cursor: pointer;
+        background: #f4f6f9; border: 1px solid #d9dee6; border-radius: 6px;
+        padding: 7px 10px; min-height: 38px;
+      }
+      .legend-toggle:hover { background: #eef3fa; }
+      .legend-toggle:focus-visible { outline: 2px solid #4e79a7; outline-offset: 1px; }
+      .legend-toggle .legend-count { font-weight: 400; color: #666; }
+      .legend-caret {
+        margin-left: auto; flex: 0 0 auto; color: #123a6d; font-size: 13px;
+        transition: transform .15s;
+      }
+      .legend-card.is-collapsed { margin-bottom: 5px; }
+      .legend-card.is-collapsed h2 { margin-bottom: 0; }
+      .legend-card.is-collapsed .legend-body { display: none; }
+      .legend-card.is-collapsed .legend-caret { transform: rotate(-90deg); }
+      @media (prefers-reduced-motion: reduce) {
+        .legend-caret { transition: none; }
+      }
+      .layout { display: flex; gap: 8px; align-items: flex-start; }
       .chart-col { flex: 1 1 auto; min-width: 0; }
       .chart-box { position: relative; width: 100%; }
       .chart-box svg { display: block; width: 100%; }
@@ -204,49 +229,50 @@
       }
       .tooltip .tt-name { font-weight: 700; font-size: 13px; }
       .tooltip .tt-swatch { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 6px; }
-      .notes { margin-top: 10px; font-size: 12px; line-height: 1.7; color: #555; }
+      .notes { margin-top: 6px; font-size: 12px; line-height: 1.7; color: #555; }
       .notes p { margin: 0; }
       .notes ul { margin: 0; padding: 0; list-style: none; }
       .notes li { padding-left: 1em; text-indent: -1em; }
       .notes a { color: #2a6db0; word-break: break-all; }
       .side { flex: 0 0 288px; width: 288px; }
-      .card { margin-bottom: 18px; }
+      .card { margin-bottom: 6px; }
       .card h2 {
-        font-size: 12.5px; font-weight: 700; margin: 0 0 6px; color: #333;
+        font-size: 12.5px; font-weight: 700; margin: 0 0 2px; color: #333; line-height: 1.3;
         display: flex; justify-content: space-between; align-items: baseline;
       }
       .card h2 .count { font-weight: 400; color: #777; font-size: 11.5px; }
       #legendF {
-        display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px;
+        display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px;
       }
-      /* フィールド別・ポケモン別の凡例は高さを固定して内部スクロール。
+      /* フィールド別・ポケモン別の凡例は2行分の高さに固定して内部スクロール。
          系列が増減しても下のフィルターの位置がずれないようにする。
-         報酬期待値の凡例（#legendR）は対象外で、従来どおり全表示する。 */
+         報酬期待値の凡例（#legendR）は枠・スクロールなしで全表示する。 */
       #legendF, #legendP {
         overflow-y: auto; overflow-x: hidden;
         align-content: start;
         border: 1px solid #e0e0e0; border-radius: 3px;
-        padding: 6px;
+        padding: 4px 6px;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
       }
       #legendF:focus-visible, #legendP:focus-visible {
         outline: 2px solid #4e79a7; outline-offset: 1px;
       }
-      /* デフォルト表示（フィールド別3件／ポケモン別5フィールド×1タイプ）が
-         収まる高さ。系列が多いときはこの中でスクロールする。 */
-      #legendF { height: 84px; }
-      #legendP { height: 164px; }
+      /* 2行分だけ見える高さ（上下パディング8px＋枠線2px込み）。
+         フィールド別: 凡例1行21.875px×2行。
+         ポケモン別: フィールド名32px＋下余白2px＋系列1行32px。 */
+      #legendF { height: 54px; }
+      #legendP { height: 76px; }
       .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12.5px; padding: 2.5px 0; min-width: 0; line-height: 1.35; }
       .legend-item .sw { flex: 0 0 18px; height: 3px; border-radius: 2px; }
       .legend-item .sq { flex: 0 0 13px; width: 13px; height: 13px; border-radius: 2px; }
       .legend-empty { font-size: 12.5px; color: #999; grid-column: 1 / -1; }
-      .legend-note { font-size: 11.5px; color: #666; margin-top: 4px; line-height: 1.6; grid-column: 1 / -1; }
-      .opt-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+      .legend-note { font-size: 11.5px; color: #666; margin-top: 2px; line-height: 1.6; grid-column: 1 / -1; }
+      .opt-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; }
       .opt-list.all-row { display: block; }
       .opt-list label {
-        display: flex; align-items: center; gap: 7px; font-size: 13px;
-        padding: 4px 2px; cursor: pointer; border-radius: 3px; min-height: 28px;
+        display: flex; align-items: center; gap: 6px; font-size: 13px;
+        padding: 3px 2px; cursor: pointer; border-radius: 3px; min-height: 28px;
         min-width: 0; line-height: 1.35; overflow-wrap: anywhere;
       }
       .opt-list label:hover { background: #f2f2f2; }
@@ -255,23 +281,23 @@
       .opt-list input { margin: 0; flex: 0 0 auto; width: 15px; height: 15px; accent-color: #4e79a7; }
       .poke-scroll {
         max-height: 330px; overflow-y: auto; border: 1px solid #e0e0e0;
-        padding: 4px 6px; -webkit-overflow-scrolling: touch;
+        padding: 2px 4px; -webkit-overflow-scrolling: touch;
       }
       .text-input, .select-input {
-        width: 100%; font-size: 14px; padding: 7px 8px;
+        width: 100%; font-size: 14px; padding: 6px 8px;
         border: 1px solid #ccc; border-radius: 3px; font-family: inherit; min-height: 40px;
         background: #fff; color: #333;
       }
-      .poke-search { margin-bottom: 6px; }
-      .all-row { border-bottom: 1px solid #e8e8e8; margin-bottom: 2px; }
-      .poke-search-p { margin-top: 6px; }
+      .poke-search { margin-bottom: 3px; }
+      .all-row { border-bottom: 1px solid #e8e8e8; margin-bottom: 1px; }
+      .poke-search-p { margin-top: 3px; }
       /* 複数選択プルダウン（睡眠タイプ・区分） */
       .multi-select { position: relative; }
       .multi-toggle {
         width: 100%; display: flex; align-items: center; justify-content: space-between;
         gap: 8px; font-family: inherit; font-size: 14px; color: #333;
         background: #fff; border: 1px solid #ccc; border-radius: 3px;
-        padding: 8px 10px; min-height: 44px; cursor: pointer; text-align: left;
+        padding: 6px 10px; min-height: 40px; cursor: pointer; text-align: left;
       }
       .multi-toggle:hover { background: #f7f9fc; }
       .multi-toggle:focus-visible { outline: 2px solid #4e79a7; outline-offset: 1px; }
@@ -281,37 +307,57 @@
       .multi-panel {
         position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20;
         background: #fff; border: 1px solid #bbb; border-radius: 4px;
-        box-shadow: 0 6px 18px rgba(0,0,0,.18); padding: 6px 8px;
+        box-shadow: 0 6px 18px rgba(0,0,0,.18); padding: 4px 6px;
       }
       .multi-panel .opt-list { grid-template-columns: 1fr; }
-      .multi-panel .opt-list label { min-height: 42px; font-size: 14.5px; padding: 6px 4px; }
+      .multi-panel .opt-list label { min-height: 42px; font-size: 14.5px; padding: 5px 4px; }
       .multi-panel .opt-list input { width: 18px; height: 18px; }
+      /* フィールド別のポケモンは検索窓つき複数選択プルダウン。
+         閉じているときは選択中の名前を1行で表示し、パネル内は
+         検索窓＋「すべて」＋チェックボックス一覧（2段組み・内部スクロール）。 */
+      #pokeLabelF { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .poke-panel { padding: 8px; }
+      .poke-panel .poke-search { margin-bottom: 6px; }
+      .poke-panel .poke-scroll { max-height: min(300px, 55dvh); }
+      .multi-panel.poke-panel .opt-list { grid-template-columns: 1fr 1fr; }
+      .multi-panel.poke-panel .opt-list label { min-height: 38px; font-size: 14px; }
+      .poke-panel .legend-empty { padding: 6px 2px; }
       @media (max-width: 820px) {
-        .wrap { padding: 12px 6px 24px; }
+        .wrap { padding: 8px 6px 18px; }
         .head-row { align-items: flex-start; flex-wrap: nowrap; gap: 8px; }
         h1 { flex: 1 1 auto; min-width: 0; }
         /* 本タイトル16文字が共有ボタンと並んでも1行に収まる大きさ */
         h1 .title-main { font-size: clamp(18px, 5vw, 20px); }
         h1 .title-sub { font-size: 13.5px; }
-        .layout { flex-direction: column; }
-        .chart-col { width: 100%; }
-        .side {
-          flex: none; width: 100%;
-          display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px;
+        /* スマホでは グラフ → 系列（凡例）→ フィルター → 注意書き の順。
+           chart-col / side を display:contents にして中身を直接並べ替え、
+           card-wide でないフィルターは2列（半幅ずつ）に並ぶ。
+           デスクトップ（グラフ左・サイド右・注意書きはグラフ下）は不変。 */
+        .layout {
+          display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px;
         }
-        .card { margin-bottom: 14px; min-width: 0; }
+        .chart-col, .side { display: contents; }
+        .chart-tools, .chart-box, .notes { grid-column: 1 / -1; min-width: 0; }
+        .chart-tools { order: 1; }
+        .chart-box { order: 2; margin-bottom: 5px; }
+        .side > .card { order: 4; }
+        .side > .card:first-child { order: 3; }
+        .notes { order: 5; margin-top: 0; }
+        .card { margin-bottom: 5px; min-width: 0; }
         .card-wide { grid-column: 1 / -1; }
         .select-input, .text-input { min-width: 0; }
         .poke-scroll { max-height: 260px; }
-        #legendF { height: 92px; }
+        /* スマホは凡例1行26.225px×2行＋上下パディング・枠線10px */
+        #legendF { height: 63px; }
         .opt-list label { min-height: 38px; font-size: 14px; }
         .opt-list input { width: 18px; height: 18px; }
         .legend-item { font-size: 13.5px; padding: 4px 0; }
+        .legend-toggle { min-height: 42px; font-size: 13.5px; }
         .dataset-tab {
-          flex: 1 1 0; padding: 8px 4px; line-height: 1.35;
+          flex: 1 1 0; padding: 4px 4px; line-height: 1.25;
           font-size: min(12.5px, 3.4vw);
         }
-        .screen-tab { flex: 1 1 0; padding: 11px 4px; font-size: 14px; }
+        .screen-tab { flex: 1 1 0; padding: 7px 4px; font-size: 14px; }
         .tool-btn { min-height: 42px; }
         .chart-hint { font-size: 11px; }
       }
@@ -397,11 +443,23 @@
             </div>
           </div>
           <aside class="side">
-            <div class="card card-wide">
-              <h2>ポケモン</h2>
-              <div id="legendF" tabindex="0" aria-label="選択中のポケモン凡例"></div>
+            <div class="card card-wide legend-card" id="legendCardF">
+              <h2>
+                <button class="legend-toggle" id="legendToggleF" type="button"
+                  aria-expanded="true" aria-controls="legendBodyF">
+                  <span>系列<span class="legend-count" id="legendCountF"></span></span>
+                  <span class="legend-caret" aria-hidden="true">▾</span>
+                </button>
+              </h2>
+              <div class="legend-body" id="legendBodyF">
+                <div id="legendF" tabindex="0" aria-label="選択中のポケモン凡例"></div>
+              </div>
             </div>
-            <div class="card card-wide">
+            <!-- スマホではポケモン以外のフィルターを2段組み
+                 （区分|フィールド、エナジー|睡眠タイプ）。ポケモンは全幅。
+                 card-wide を付けないカードはスマホのグリッドで半幅になる。
+                 デスクトップのサイド列では card-wide の有無で見た目は変わらない。 -->
+            <div class="card">
               <h2>区分</h2>
               <div class="multi-select" id="catDropdownF">
                 <button class="multi-toggle" id="catToggleF" type="button"
@@ -423,16 +481,26 @@
               <h2>エナジー</h2>
               <select class="select-input" id="energySelectF" aria-label="エナジー"></select>
             </div>
-            <div class="card card-wide">
+            <div class="card">
               <h2>睡眠タイプ</h2>
               <select class="select-input" id="sleepSelectF" aria-label="睡眠タイプ"></select>
             </div>
             <div class="card card-wide">
               <h2>ポケモン <span class="count" id="pokeCount"></span></h2>
-              <input class="text-input poke-search" id="pokeSearch" type="search" placeholder="ポケモン名で検索（ひらがな・一部でもOK）" aria-label="ポケモン名で検索。ひらがなや名前の一部でも検索できます" />
-              <div class="poke-scroll">
-                <div class="opt-list all-row" id="allRow"></div>
-                <div class="opt-list" id="pokeList"></div>
+              <div class="multi-select" id="pokeDropdownF">
+                <button class="multi-toggle" id="pokeToggleF" type="button"
+                  aria-haspopup="true" aria-expanded="false" aria-controls="pokePanelF"
+                  aria-label="ポケモンを選択">
+                  <span class="multi-label" id="pokeLabelF"></span>
+                  <span class="multi-caret" aria-hidden="true">▾</span>
+                </button>
+                <div class="multi-panel poke-panel" id="pokePanelF" role="group" aria-label="ポケモン" hidden>
+                  <input class="text-input poke-search" id="pokeSearch" type="search" autocomplete="off" placeholder="ポケモン名で検索（ひらがな・一部でもOK）" aria-label="ポケモン名で検索。ひらがなや名前の一部でも検索できます" />
+                  <div class="poke-scroll">
+                    <div class="opt-list all-row" id="allRow"></div>
+                    <div class="opt-list" id="pokeList"></div>
+                  </div>
+                </div>
               </div>
             </div>
           </aside>
@@ -457,12 +525,23 @@
             </div>
           </div>
           <aside class="side">
-            <div class="card card-wide">
-              <h2>系列</h2>
-              <p class="legend-hint">全表示時は系列名タップでその系列だけ、フィールド名タップでそのフィールドだけ表示（もう一度タップで全表示）。一部表示時は表示／非表示の切替です。</p>
-              <div id="legendP" tabindex="0" aria-label="系列凡例"></div>
+            <div class="card card-wide legend-card" id="legendCardP">
+              <h2>
+                <button class="legend-toggle" id="legendToggleP" type="button"
+                  aria-expanded="true" aria-controls="legendBodyP">
+                  <span>系列<span class="legend-count" id="legendCountP"></span></span>
+                  <span class="legend-caret" aria-hidden="true">▾</span>
+                </button>
+              </h2>
+              <div class="legend-body" id="legendBodyP">
+                <p class="legend-hint">全表示時は系列名タップでその系列だけ、フィールド名タップでそのフィールドだけ表示（もう一度タップで全表示）。一部表示時は表示／非表示の切替です。</p>
+                <div id="legendP" tabindex="0" aria-label="系列凡例"></div>
+              </div>
             </div>
-            <div class="card card-wide">
+            <!-- スマホではフィルターを2段組み（区分|エナジー、睡眠タイプ|ポケモン）。
+                 card-wide を付けないカードはスマホのグリッドで半幅になる。
+                 デスクトップのサイド列では card-wide の有無で見た目は変わらない。 -->
+            <div class="card">
               <h2>区分</h2>
               <div class="multi-select" id="catDropdownP">
                 <button class="multi-toggle" id="catToggleP" type="button"
@@ -476,11 +555,11 @@
                 </div>
               </div>
             </div>
-            <div class="card card-wide">
+            <div class="card">
               <h2>エナジー</h2>
               <select class="select-input" id="energySelectP" aria-label="エナジー"></select>
             </div>
-            <div class="card card-wide">
+            <div class="card">
               <h2>睡眠タイプ</h2>
               <div class="multi-select" id="sleepDropdownP">
                 <button class="multi-toggle" id="sleepToggleP" type="button"
@@ -495,7 +574,7 @@
                 </div>
               </div>
             </div>
-            <div class="card card-wide">
+            <div class="card">
               <h2>ポケモン <span class="count" id="pokeCountP"></span></h2>
               <select class="select-input" id="pokeSelectP" aria-label="ポケモン"></select>
               <input class="text-input poke-search-p" id="pokeSearchP" type="search" autocomplete="off"
@@ -532,7 +611,7 @@
             <div class="card card-wide">
               <h2>系列</h2>
               <p class="legend-hint">全表示時は系列名タップでその系列だけ、フィールド名タップでそのフィールドだけ表示（もう一度タップで全表示）。一部表示時は表示／非表示の切替です。</p>
-              <div id="legendR"></div>
+              <div id="legendR" aria-label="系列凡例"></div>
             </div>
             <div class="card card-wide">
               <h2>報酬</h2>
@@ -1077,6 +1156,56 @@
         }
       }
 
+      // ---------- 系列（凡例）の折りたたみ ----------
+      // フィールド別・ポケモン別のみ（報酬期待値は常時全表示）。
+      // 画面ごとに開閉を保持し、localStorage にも保存して次回も維持する。
+      // 保存がなければ初期状態は開いた状態。表示状態リンク（?s=）には
+      // 含めない（開いた側の好みで決まるUI設定のため）。
+      // 保存キーは同一オリジン上の他のページと衝突しないよう固有の名前にする。
+      var LEGEND_COLLAPSED_KEY = 'pokesleep-graph-xrxa71xn4yxjxgdxz:legend-collapsed';
+      function loadLegendCollapsed() {
+        var collapsed = { field: false, poke: false };
+        try {
+          var parsed = JSON.parse(window.localStorage.getItem(LEGEND_COLLAPSED_KEY));
+          if (parsed && typeof parsed === 'object') {
+            Object.keys(collapsed).forEach(function (key) {
+              collapsed[key] = parsed[key] === true;
+            });
+          }
+        } catch (err) {
+          // 保存を読めない環境では初期状態（開いた状態）のまま
+        }
+        return collapsed;
+      }
+      var legendCollapsed = loadLegendCollapsed();
+      function saveLegendCollapsed() {
+        try {
+          window.localStorage.setItem(LEGEND_COLLAPSED_KEY,
+            JSON.stringify(legendCollapsed));
+        } catch (err) {
+          // 保存できない環境では何もしない（画面内では保持される）
+        }
+      }
+      function setLegendCount(id, count) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = '（' + count + '件）';
+      }
+      function setupLegendToggle(screenKey, cardId, toggleId) {
+        var card = document.getElementById(cardId);
+        var toggle = document.getElementById(toggleId);
+        function apply() {
+          var collapsed = !!legendCollapsed[screenKey];
+          card.classList.toggle('is-collapsed', collapsed);
+          toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        }
+        toggle.addEventListener('click', function () {
+          legendCollapsed[screenKey] = !legendCollapsed[screenKey];
+          apply();
+          saveLegendCollapsed();
+        });
+        apply();
+      }
+
       // ---------- 区分（出現期待値／経験値アメ期待値） ----------
       // フィールド別・ポケモン別の両画面で共通。ニューイヤー2027（1週目）は
       // 経験値アメが1.5倍になるため、その区分も選べる
@@ -1115,18 +1244,24 @@
         if (cat.factor === 1) return ma;
         return ma.map(function (v) { return v === null ? null : v * cat.factor; });
       }
-      // 複数選択プルダウンの開閉（睡眠タイプ・区分で共通）。
-      // 外側タップ／Escapeで閉じる。
-      function setupMultiDropdown(wrapId, toggleId, panelId) {
+      // 複数選択プルダウンの開閉（睡眠タイプ・区分・ポケモンで共通）。
+      // 外側タップ／Escapeで閉じる。callbacks の onOpen／onClose は
+      // 状態が実際に変わったときだけ呼ぶ。
+      function setupMultiDropdown(wrapId, toggleId, panelId, callbacks) {
         var wrap = document.getElementById(wrapId);
         if (wrap.dataset.bound) return;
         wrap.dataset.bound = '1';
         var toggle = document.getElementById(toggleId);
         var panel = document.getElementById(panelId);
         function setOpen(open) {
+          if (panel.hidden === !open) return;
           panel.hidden = !open;
           wrap.classList.toggle('is-open', open);
           toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (callbacks) {
+            if (open && callbacks.onOpen) callbacks.onOpen();
+            if (!open && callbacks.onClose) callbacks.onClose();
+          }
         }
         toggle.addEventListener('click', function () { setOpen(panel.hidden); });
         document.addEventListener('click', function (ev) {
@@ -1213,33 +1348,102 @@
         }
         document.getElementById('pokeCount').textContent =
           Object.keys(stateF.selected).length + '件選択中';
+        setLegendCount('legendCountF', Object.keys(stateF.selected).length);
+      }
+      // ポケモンプルダウンを閉じているときの表示。選択中の名前を
+      // 一覧と同じ並びで「・」つなぎにし、1行に収まらない分は
+      // 「ほかN件」に省略する。全選択時は「すべて」、未選択時は「未選択」。
+      var pokeLabelMeasure = null;
+      function textWidth14(text) {
+        if (!pokeLabelMeasure) {
+          pokeLabelMeasure = document.createElement('canvas').getContext('2d');
+        }
+        pokeLabelMeasure.font = '14px sans-serif';
+        return pokeLabelMeasure.measureText(text).width;
+      }
+      function updatePokeLabelF() {
+        var entry = entryF();
+        var names = [];
+        displayOrder(entry).forEach(function (pokeIdx) {
+          var name = entry.pokemons[pokeIdx];
+          if (stateF.selected[name]) names.push(name);
+        });
+        var text;
+        if (names.length === 0) {
+          text = '未選択';
+        } else if (names.length === entry.pokemons.length) {
+          text = 'すべて';
+        } else {
+          var toggle = document.getElementById('pokeToggleF');
+          // ボタン幅から左右パディングと開閉マークぶんを引いた表示可能幅。
+          // 画面が隠れていて幅が取れないときはサイド列の幅で見積もる
+          // （はみ出す分はCSSの省略表示が受け止める）。
+          var avail = toggle.clientWidth ? toggle.clientWidth - 42 : 246;
+          var shown = [];
+          for (var i = 0; i < names.length; i++) {
+            var candidate = shown.concat(names[i]).join('・');
+            var rest = names.length - i - 1;
+            if (rest > 0) candidate += 'ほか' + rest + '件';
+            if (shown.length && textWidth14(candidate) > avail) break;
+            shown.push(names[i]);
+          }
+          text = shown.join('・');
+          if (shown.length < names.length) {
+            text += 'ほか' + (names.length - shown.length) + '件';
+          }
+        }
+        document.getElementById('pokeLabelF').textContent = text;
+      }
+      // チェック変更で一覧を作り直すためフォーカスが外れる。
+      // 同じチェックボックス（name が null なら「すべて」）へ戻す。
+      function refocusPokeCheckboxF(name) {
+        var inputs = document.querySelectorAll('#pokePanelF input[type="checkbox"]');
+        for (var i = 0; i < inputs.length; i++) {
+          if ((inputs[i].dataset.pokeName || null) === name) {
+            inputs[i].focus({ preventScroll: true });
+            return;
+          }
+        }
       }
       function renderPokeListF() {
+        updatePokeLabelF();
         var entry = entryF();
         var query = document.getElementById('pokeSearch').value.trim();
         var box = document.getElementById('pokeList');
         box.textContent = '';
+        var matched = 0;
         displayOrder(entry).forEach(function (pokeIdx) {
           var name = entry.pokemons[pokeIdx];
           if (!matchesSearch(name, query)) return;
+          matched++;
           var label = document.createElement('label');
           var input = document.createElement('input');
           input.type = 'checkbox';
+          input.dataset.pokeName = name;
+          input.setAttribute('aria-label', name);
           input.checked = !!stateF.selected[name];
           input.addEventListener('change', function () {
             if (input.checked) stateF.selected[name] = true;
             else delete stateF.selected[name];
             renderF();
+            refocusPokeCheckboxF(name);
           });
           label.appendChild(input);
           label.appendChild(document.createTextNode(name));
           box.appendChild(label);
         });
+        if (matched === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'legend-empty';
+          empty.textContent = '（該当するポケモンがいません）';
+          box.appendChild(empty);
+        }
         var allBox = document.getElementById('allRow');
         allBox.textContent = '';
         var allLabel = document.createElement('label');
         var allInput = document.createElement('input');
         allInput.type = 'checkbox';
+        allInput.setAttribute('aria-label', 'すべて');
         var sel = Object.keys(stateF.selected).length;
         allInput.checked = sel === entry.pokemons.length;
         allInput.indeterminate = sel > 0 && sel < entry.pokemons.length;
@@ -1247,6 +1451,7 @@
           stateF.selected = {};
           if (allInput.checked) entry.pokemons.forEach(function (p) { stateF.selected[p] = true; });
           renderF();
+          refocusPokeCheckboxF(null);
         });
         allLabel.appendChild(allInput);
         allLabel.appendChild(document.createTextNode('（すべて）'));
@@ -1290,6 +1495,24 @@
       }
       function renderFiltersF() {
         renderCatListF();
+        setupMultiDropdown('pokeDropdownF', 'pokeToggleF', 'pokePanelF', {
+          onOpen: function () {
+            // マウス・キーボード環境では開いたらすぐ検索できるよう
+            // 検索窓にフォーカスする。タッチ環境ではキーボードで
+            // 一覧が隠れてしまうためフォーカスしない。
+            if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+              document.getElementById('pokeSearch').focus();
+            }
+          },
+          onClose: function () {
+            // 次に開いたとき絞り込みが残って戸惑わないよう検索を戻す
+            var search = document.getElementById('pokeSearch');
+            if (search.value) {
+              search.value = '';
+              renderPokeListF();
+            }
+          }
+        });
         selectList('fieldSelectF',
           FIELDS.map(function (f) { return { value: f, label: f }; }), stateF.field,
           function (v) { stateF.field = v; pruneSelectionF(); renderF(); });
@@ -1303,8 +1526,8 @@
 
       // ---------- ポケモン別画面 ----------
       // 系列はフィールド（色）×睡眠タイプ（線種）。イベント時は本来の睡眠タイプ
-      // 以外でも出現するので、睡眠タイプは複数選択でき、候補ポケモンも
-      // 選択したタイプのいずれかで出現するものになる。
+      // 以外でも出現するので、睡眠タイプは複数選択でき、候補ポケモンは
+      // 選択した睡眠タイプと区分のいずれかでデータがあるものになる。
       function seriesP() {
         var series = [];
         var cats = selectedCats(stateP.cats);
@@ -1334,6 +1557,7 @@
         return series;
       }
       function renderLegendP(list) {
+        setLegendCount('legendCountP', list.length);
         var box = document.getElementById('legendP');
         var multi = multiCats(stateP.cats);
         box.classList.toggle('legend-wide', multi);
@@ -1357,6 +1581,11 @@
           box.appendChild(note);
         }
       }
+      // ポケモン別画面を開く前でも見出しに件数を出すための更新。
+      // 画面表示中は drawP（renderLegendP）側で更新される。
+      function updateLegendCountP() {
+        setLegendCount('legendCountP', seriesP().length);
+      }
       function drawP() {
         var list = seriesP();
         renderLegendP(list);
@@ -1376,6 +1605,7 @@
         setupMultiDropdown('catDropdownP', 'catToggleP', 'catPanelP');
         renderCatList('catListP', 'catLabelP', stateP.cats, function () {
           stateP.hidden = {};
+          syncPokemonCandidatesP(false);
           drawP();
         });
       }
@@ -1399,7 +1629,7 @@
         checkList('sleepListP', 'sleepAllP', SLEEPS, stateP.sleeps, function () {
           updateSleepLabelP();
           stateP.hidden = {};
-          syncPokemonForSleep(false);
+          syncPokemonCandidatesP(false);
           drawP();
         });
       }
@@ -1407,15 +1637,28 @@
       // ポケモン選択：プルダウンが基本。検索窓はプルダウンの候補を絞り込む
       var pokeSelectP = document.getElementById('pokeSelectP');
       var pokeSearchP = document.getElementById('pokeSearchP');
-      // 候補は、選択した睡眠タイプのいずれかで出現データがあるポケモン。
+      // 候補は、選択した睡眠タイプのいずれかで、選択した区分のいずれかの
+      // データがあるポケモン。たとえばアメ期待値しかないポケモンは、
+      // 出現期待値だけを選択しているときは候補に入らない（アメも選べば戻る）。
       // イベント時は本来の睡眠タイプ以外でも出現するので、本来のタイプでは絞らない。
+      // エナジーは候補の条件に入れず、いずれかのエナジーでデータがあれば候補にする
+      // （アメ1.5倍はアメと同じデータで判定する）。
       function pokemonCandidatesP() {
+        var cats = selectedCats(stateP.cats);
+        if (!cats.length) return [];
         var appears = {};
         SLEEPS.forEach(function (sleep) {
           if (!stateP.sleeps[sleep]) return;
           FIELDS.forEach(function (field) {
-            cur().appear[field][sleep].pokemons.forEach(function (name) {
-              appears[name] = true;
+            var entry = cur().appear[field][sleep];
+            entry.pokemons.forEach(function (name, pokeIdx) {
+              if (appears[name]) return;
+              var hasData = cats.some(function (cat) {
+                return entry[cat.dataKey].some(function (arr) {
+                  return !!arr[pokeIdx];
+                });
+              });
+              if (hasData) appears[name] = true;
             });
           });
         });
@@ -1430,13 +1673,16 @@
           return matchesSearch(name, query);
         });
         pokeSelectP.textContent = '';
-        // 検索で外れても選択中のポケモンは先頭に残し、表示と選択をずらさない
+        // 検索や条件変更で候補から外れても選択中のポケモンは先頭に残し、
+        // 表示と選択をずらさない。候補でない場合はその旨を付けて区別する
+        var selectedIsCandidate = sortedCandidatesP.indexOf(stateP.pokemon) !== -1;
         var shown = matches.slice();
         if (shown.indexOf(stateP.pokemon) === -1) shown.unshift(stateP.pokemon);
         shown.forEach(function (name) {
           var opt = document.createElement('option');
           opt.value = name;
-          opt.textContent = name;
+          opt.textContent = (name === stateP.pokemon && !selectedIsCandidate)
+            ? name + '（データなし）' : name;
           pokeSelectP.appendChild(opt);
         });
         if (matches.length === 0) {
@@ -1453,17 +1699,13 @@
         document.getElementById('pokeCountP').textContent =
           scope + ' ' + (query ? '候補' + matches.length + '件' : sortedCandidatesP.length + '件');
       }
-      // 睡眠タイプやデータ種別が変わったときに候補と選択をそろえる。
-      // 選択中のポケモンが候補から外れたら先頭に切り替え、
-      // その場合と resetHidden 指定時は凡例の表示／非表示を全表示に戻す。
-      function syncPokemonForSleep(resetHidden) {
+      // 睡眠タイプ・区分・データ種別が変わったときに候補を作り直す。
+      // 選択中のポケモンが候補から外れても自動では切り替えず、名前は残したまま
+      // グラフを空にする（条件を戻せば再び表示される）。
+      // resetHidden 指定時は凡例の表示／非表示を全表示に戻す。
+      function syncPokemonCandidatesP(resetHidden) {
         sortedCandidatesP = pokemonCandidatesP();
-        var changed = false;
-        if (sortedCandidatesP.indexOf(stateP.pokemon) === -1 && sortedCandidatesP.length) {
-          stateP.pokemon = sortedCandidatesP[0];
-          changed = true;
-        }
-        if (changed || resetHidden) stateP.hidden = {};
+        if (resetHidden) stateP.hidden = {};
         pokeSearchP.value = '';
         renderPokeOptionsP();
       }
@@ -1474,7 +1716,7 @@
         renderPokeOptionsP();
         drawP();
       }
-      syncPokemonForSleep(false);
+      syncPokemonCandidatesP(false);
       pokeSelectP.addEventListener('change', function () {
         if (pokeSelectP.value) selectPokemon(pokeSelectP.value);
       });
@@ -2131,12 +2373,13 @@
         pruneSelectionF();
         renderCatListF();
         renderCatListP();
-        syncPokemonForSleep(true);
+        syncPokemonCandidatesP(true);
         stateR.domain = null;
         renderRewardSelect();
         updateTitle();
         renderF();
         renderLegendR();
+        updateLegendCountP();
         drawCurrent();
       }
 
@@ -3160,6 +3403,9 @@
         });
       })();
 
+      setupLegendToggle('field', 'legendCardF', 'legendToggleF');
+      setupLegendToggle('poke', 'legendCardP', 'legendToggleP');
+
       document.getElementById('pokeSearch').addEventListener('input', renderPokeListF);
 
       var restoredFieldBlock = restoreInitialState();
@@ -3169,11 +3415,12 @@
       renderFiltersF();
       renderFiltersP();
       renderFiltersR();
-      syncPokemonForSleep(false);
+      syncPokemonCandidatesP(false);
       pruneHighlightR();
       updateTitle();
       renderF();
       renderLegendR();
+      updateLegendCountP();
       if (screen !== 'field') setScreen(screen);
 
       // URLに入っている ?s= を基準にし、以降ユーザーが状態を変えるたびに
