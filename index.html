@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="icon" href="data:," />
     <title>ポケモンスリープ出現期待値グラフ</title>
     <style>
@@ -2566,26 +2567,30 @@
       function chosenCatsText(cats) {
         var chosen = selectedCats(cats);
         return chosen.length
-          ? chosen.map(function (cat) { return cat.label; }).join('・') : '未選択';
+          ? chosen.map(function (cat) { return cat.short; }).join('・') : '未選択';
       }
+      // 表示条件は画像上部で1行に収めるため短縮表記にする
+      // （睡眠タイプ→睡眠、区分は凡例と同じ短い名前、表示範囲の
+      // 「ねむけパワー」は軸ラベルで分かるので省く）。
+      // 共有テキストの条件行も同じ表記になる。
       function exportConditions() {
-        var parts = ['データ：' + cur().label];
+        var parts = [];
         if (screen === 'field') {
           parts.push('フィールド：' + stateF.field);
-          parts.push('睡眠タイプ：' + stateF.sleep);
+          parts.push('睡眠：' + stateF.sleep);
           parts.push('エナジー：' + fmtNum(ENERGIES[stateF.energyIdx]));
           parts.push('区分：' + chosenCatsText(stateF.cats));
         } else if (screen === 'poke') {
           parts.push('ポケモン：' + stateP.pokemon);
-          parts.push('睡眠タイプ：' + chosenSleepsText(stateP.sleeps));
+          parts.push('睡眠：' + chosenSleepsText(stateP.sleeps));
           parts.push('エナジー：' + fmtNum(ENERGIES[stateP.energyIdx]));
           parts.push('区分：' + chosenCatsText(stateP.cats));
         } else {
           parts.push('報酬：' + rewardLabel());
-          parts.push('睡眠タイプ：' + chosenSleepsText(stateR.sleeps));
+          parts.push('睡眠：' + chosenSleepsText(stateR.sleeps));
           parts.push('エナジー：' + fmtNum(ENERGIES[stateR.energyIdx]));
           if (stateR.domain) {
-            parts.push('表示範囲：ねむけパワー ' + fmtNum(Math.round(stateR.domain[0])) +
+            parts.push('表示範囲：' + fmtNum(Math.round(stateR.domain[0])) +
               '〜' + fmtNum(Math.round(stateR.domain[1])));
           }
         }
@@ -2692,7 +2697,14 @@
           subLine = titleSubText + '\n' + titleSuffixText;
         }
         textBlock(subLine, 25, 500, '#5f6b7a', 34, 10);
-        textBlock(exportConditions(), 22, 400, '#555', 32, 16);
+        // 表示条件は最も長くなる組み合わせ（睡眠3つ・区分3つ、報酬の
+        // 表示範囲付きなど）でも折り返さず1行に収める。幅を超えた分だけ
+        // 文字を小さくする（短縮表記と合わせて最長でも15px台まで）。
+        var condLine = exportConditions();
+        var condSize = 22;
+        var condW = measureText(condLine, condSize, 400);
+        if (condW > CW) condSize = Math.floor(22 * CW / condW * 2) / 2;
+        textBlock(condLine, condSize, 400, '#555', 32, 16);
 
         chartSvg.querySelectorAll('.export-hide').forEach(function (node) { node.remove(); });
         chartSvg.setAttribute('xmlns', NS);
